@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+pnpm-lock.yaml
+pnpm-workspace.yaml
+next-env.d.ts
+*.tsbuildinfo
+public/

@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-manrope);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-ink: #0c0c0d;
+  --color-paper: #f5f2ea;
+  --color-amber: #f2a649;
+  --color-muted: #a8a29a;
+  --color-line: #2a2723;
+}
