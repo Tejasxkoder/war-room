@@ -175,8 +175,8 @@ export default function BrandPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="text-2xl font-semibold tracking-tight">App icon</h2>
             <p className="text-muted-foreground max-w-[520px] text-sm leading-5">
-              The tile is signal amber with an ink W. The node is removed at
-              small sizes so the monogram stays legible at 16 px.
+              The tile is signal amber with an ink W. The node is removed so the
+              monogram stays legible at 16 px.
             </p>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
