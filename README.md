@@ -17,12 +17,22 @@ This is the code-only repository. The build log, X posts, deploy notes, and imag
 
 ## Current build
 
-Build 01, Next.js foundation.
+Build 02, design system and brand.
 
-- `/` renders the War Room placeholder.
-- `/api/health` returns service status.
-- Vitest covers the health route.
+- `/` renders the build 02 home.
+- `/logo` renders the brand page with the mark, lockups, app icon, construction rules and palette.
+- Dark is the default theme. The toggle stores the choice in `wr-theme`.
+- The Signal W mark, app icon and favicon are in place.
+- Vitest covers the health route and the brand geometry.
 - No database, auth, or app shell yet.
+
+## Design system
+
+- Manrope for UI text and Geist Mono for code, data and labels.
+- Semantic tokens in `src/app/globals.css` cover background, surface, text, border, primary and status colors.
+- Dark is the default. Light applies `data-theme="light"` and the `light` class.
+- Motion uses `cubic-bezier(0.22, 1, 0.36, 1)` and respects `prefers-reduced-motion`.
+- The Signal W keeps the amber node in both themes.
 
 ## Run
 
@@ -52,10 +62,22 @@ Import `postman/WarRoom.postman_collection.json` into Postman. The collection us
 src/
   app/
     api/health/route.ts
+    logo/page.tsx
     globals.css
+    icon.svg
     layout.tsx
     page.tsx
+  components/
+    brand/logo.tsx
+    theme-provider.tsx
+    theme-toggle.tsx
+    ui/button.tsx
+  lib/utils.ts
+public/
+  brand/app-icon.svg
+  brand/logo-mark.svg
 tests/
+  brand.test.tsx
   health.test.ts
 ```
 
