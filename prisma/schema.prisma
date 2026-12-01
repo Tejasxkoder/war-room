@@ -1,0 +1,165 @@
+// War Room data model.
+// The demo data is seeded from prisma/seed.ts and mirrors the original app.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id
+  name      String
+  email     String   @unique
+  role      String
+  org       String
+  initials  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Settings {
+  id                String   @id @default("default")
+  orgName           String
+  timezone          String
+  retentionDays     Int
+  agentModel        String
+  autoInvestigate   Boolean
+  approvalThreshold Float
+  slackChannel      String
+  readOnlyTools     Boolean
+  updatedAt         DateTime @updatedAt
+}
+
+model Service {
+  id          String            @id
+  name        String            @unique
+  status      String
+  errorRate   Float
+  p99         Int
+  rps         Int
+  connections String
+  owner       String
+  deps        String[]
+  series      Int[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  incidents   IncidentService[]
+}
+
+model Incident {
+  id         String            @id
+  title      String
+  severity   Int
+  status     String
+  startedAt  DateTime
+  resolvedAt DateTime?
+  owner      String
+  impact     String
+  summary    String
+  rootCause  String?
+  confidence Float
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  services   IncidentService[]
+  events     Event[]
+  approvals  Approval[]
+  runs       AgentRun[]
+
+  @@index([status, startedAt])
+  @@index([severity])
+}
+
+model IncidentService {
+  incidentId String
+  serviceId  String
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([incidentId, serviceId])
+  @@index([serviceId])
+}
+
+model Event {
+  id         String   @id
+  incidentId String
+  at         DateTime
+  actorType  String
+  actorName  String
+  kind       String
+  text       String
+  citations  String[]
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, at])
+}
+
+model Approval {
+  id          String    @id
+  incidentId  String
+  action      String
+  detail      String
+  status      String
+  requestedBy String
+  requestedAt DateTime
+  decidedBy   String?
+  decidedAt   DateTime?
+  incident    Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, status])
+}
+
+model AgentRun {
+  id         String      @id
+  incidentId String
+  status     String
+  verdict    String
+  startedAt  DateTime
+  finishedAt DateTime?
+  rootCause  String
+  confidence Float
+  steps      Int
+  tokens     Int
+  costUsd    Float
+  citations  String[]
+  incident   Incident    @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  trace      AgentStep[]
+
+  @@index([incidentId, startedAt])
+}
+
+model AgentStep {
+  id      Int      @id @default(autoincrement())
+  runId   String
+  n       Int
+  tool    String
+  summary String
+  ms      Int
+  run     AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, n])
+}
+
+model BenchmarkSuite {
+  id        String              @id
+  name      String
+  ranAt     DateTime
+  scenarios BenchmarkScenario[]
+}
+
+model BenchmarkScenario {
+  id       String         @id
+  suiteId  String
+  name     String
+  verdict  String
+  points   Float
+  steps    Int
+  cost     Float
+  evidence Boolean
+  suite    BenchmarkSuite @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+
+  @@index([suiteId])
+}
