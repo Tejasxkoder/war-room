@@ -10,6 +10,9 @@ This is the code-only repository. The build log, X posts, deploy notes, and imag
 - React 19
 - TypeScript
 - Tailwind CSS 4
+- PostgreSQL 18
+- Prisma 7
+- Redis 8
 - Node.js 22
 - pnpm
 - Vitest
@@ -17,14 +20,17 @@ This is the code-only repository. The build log, X posts, deploy notes, and imag
 
 ## Current build
 
-Build 02, design system and brand.
+Build 03, Prisma and Postgres.
 
 - `/` renders the build 02 home.
 - `/logo` renders the brand page with the mark, lockups, app icon, construction rules and palette.
 - Dark is the default theme. The toggle stores the choice in `wr-theme`.
 - The Signal W mark, app icon and favicon are in place.
-- Vitest covers the health route and the brand geometry.
-- No database, auth, or app shell yet.
+- Prisma schema, migration, and seed data are in `prisma/`.
+- `/api/health` checks the database and returns `database: "up"`, or `503` with `database: "down"`.
+- `docker-compose.yml` starts Postgres and Redis.
+- Vitest covers the health route and the seed data shape.
+- No auth, app shell, or API routes for incidents yet.
 
 ## Design system
 
@@ -33,6 +39,25 @@ Build 02, design system and brand.
 - Dark is the default. Light applies `data-theme="light"` and the `light` class.
 - Motion uses `cubic-bezier(0.22, 1, 0.36, 1)` and respects `prefers-reduced-motion`.
 - The Signal W keeps the amber node in both themes.
+
+## Database
+
+Copy the example environment file, start Postgres and Redis, then migrate and seed:
+
+```bash
+cp .env.example .env
+docker compose up -d
+pnpm db:migrate
+pnpm db:seed
+```
+
+The seed inserts 4 incidents, 7 services, 16 events, 3 agent runs, and 12 benchmark scenarios. The data is demo data for the preview build.
+
+Prisma Studio:
+
+```bash
+pnpm db:studio
+```
 
 ## Run
 
@@ -59,6 +84,11 @@ Import `postman/WarRoom.postman_collection.json` into Postman. The collection us
 ## Structure
 
 ```text
+prisma/
+  migrations/
+  schema.prisma
+  seed-data.ts
+  seed.ts
 src/
   app/
     api/health/route.ts
@@ -72,13 +102,18 @@ src/
     theme-provider.tsx
     theme-toggle.tsx
     ui/button.tsx
-  lib/utils.ts
+  lib/
+    db.ts
+    utils.ts
 public/
   brand/app-icon.svg
   brand/logo-mark.svg
 tests/
   brand.test.tsx
   health.test.ts
+  seed.test.ts
+docker-compose.yml
+prisma7.config.ts
 ```
 
 ## Build order
@@ -100,4 +135,4 @@ tests/
 
 Vercel is the default target. Deploy notes live in the workspace root as `GITHUB_DEPLOY.md`.
 
-This is a preview build. Data and sessions will reset until the database and auth pushes land.
+This is a preview build. Data and sessions will reset until the auth push lands.
