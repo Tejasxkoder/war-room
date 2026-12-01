@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: war-room-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: war_room
+      POSTGRES_PASSWORD: war_room
+      POSTGRES_DB: war_room
+    ports:
+      - "5432:5432"
+    volumes:
+      - war_room_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U war_room -d war_room"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    container_name: war-room-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - war_room_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  war_room_postgres:
+  war_room_redis:
