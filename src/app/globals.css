@@ -23,12 +23,12 @@
   --destructive-foreground: #000000;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.16);
-  --ring: #f2a649;
+  --ring: #ffffff;
 
   --surface-2: #1f1f1f;
   --surface-3: #272727;
   --surface-4: #313131;
-  --dim: #7a7a7a;
+  --dim: #8a8a8a;
   --border-soft: rgba(255, 255, 255, 0.05);
   --border-strong: rgba(255, 255, 255, 0.16);
   --accent-soft: rgba(242, 166, 73, 0.12);
@@ -68,7 +68,7 @@
   --destructive-foreground: #ffffff;
   --border: rgba(23, 20, 15, 0.1);
   --input: rgba(23, 20, 15, 0.2);
-  --ring: #9a5a00;
+  --ring: #000000;
 
   --surface-2: #f7f4ee;
   --surface-3: #ece8e0;
