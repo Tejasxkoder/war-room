@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "War Room",
-    "description": "Build 01 collection. Health check only. More requests are added with each push.",
+    "description": "Build 03 collection. Health check with database status. More requests are added with each push.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -29,6 +29,10 @@
               "",
               "pm.test(\"service is war-room\", function () {",
               "  pm.expect(pm.response.json().service).to.eql(\"war-room\");",
+              "});",
+              "",
+              "pm.test(\"database is up\", function () {",
+              "  pm.expect(pm.response.json().database).to.eql(\"up\");",
               "});"
             ]
           }
