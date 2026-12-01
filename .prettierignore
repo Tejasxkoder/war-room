@@ -4,6 +4,7 @@ out/
 build/
 dist/
 coverage/
+src/generated/
 pnpm-lock.yaml
 pnpm-workspace.yaml
 next-env.d.ts
