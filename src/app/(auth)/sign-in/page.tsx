@@ -21,8 +21,8 @@ const proof = [
 
 function safeNext(value: string | string[] | undefined): string {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) return "/app";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/app";
+  if (!raw) return "/overview";
+  if (!raw.startsWith("/") || raw.startsWith("//")) return "/overview";
   return raw;
 }
 

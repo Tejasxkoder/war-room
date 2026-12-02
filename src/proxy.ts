@@ -10,6 +10,22 @@ const PUBLIC_API = new Set([
   "/api/auth/logout",
 ]);
 
+const APP_PATHS = [
+  "/app",
+  "/overview",
+  "/incidents",
+  "/services",
+  "/agent-runs",
+  "/benchmarks",
+  "/settings",
+];
+
+function isAppPath(pathname: string): boolean {
+  return APP_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -17,7 +33,7 @@ export async function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/sign-in")) {
     if (session) {
-      return NextResponse.redirect(new URL("/app", request.url));
+      return NextResponse.redirect(new URL("/overview", request.url));
     }
     return NextResponse.next();
   }
@@ -35,7 +51,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith("/app") && !session) {
+  if (isAppPath(pathname) && !session) {
     const url = new URL("/sign-in", request.url);
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
@@ -45,5 +61,21 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/api/:path*", "/sign-in"],
+  matcher: [
+    "/app",
+    "/overview",
+    "/overview/:path*",
+    "/incidents",
+    "/incidents/:path*",
+    "/services",
+    "/services/:path*",
+    "/agent-runs",
+    "/agent-runs/:path*",
+    "/benchmarks",
+    "/benchmarks/:path*",
+    "/settings",
+    "/settings/:path*",
+    "/api/:path*",
+    "/sign-in",
+  ],
 };

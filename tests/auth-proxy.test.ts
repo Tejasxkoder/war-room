@@ -9,6 +9,8 @@ const user = {
   name: "Tejas Kumar",
   email: "tejas@northwind.dev",
   role: "On call",
+  org: "Northwind Labs",
+  initials: "TK",
 };
 
 function request(path: string, token?: string): NextRequest {
@@ -23,6 +25,24 @@ describe("proxy", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain("/sign-in?next=%2Fapp");
+  });
+
+  it("guards every app tab", async () => {
+    for (const path of [
+      "/overview",
+      "/incidents",
+      "/incidents/inc_441",
+      "/services",
+      "/agent-runs",
+      "/benchmarks",
+      "/settings",
+    ]) {
+      const response = await proxy(request(path));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toContain(
+        `/sign-in?next=${encodeURIComponent(path)}`,
+      );
+    }
   });
 
   it("blocks protected api routes without a session", async () => {
@@ -50,7 +70,7 @@ describe("proxy", () => {
     const response = await proxy(request("/sign-in", token));
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("/app");
+    expect(response.headers.get("location")).toContain("/overview");
   });
 
   it("lets a signed in visitor into the room", async () => {
@@ -58,5 +78,22 @@ describe("proxy", () => {
     const response = await proxy(request("/app", token));
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("lets a signed in visitor through every app tab", async () => {
+    const token = await signSessionToken(user);
+
+    for (const path of [
+      "/overview",
+      "/incidents",
+      "/incidents/inc_441",
+      "/services",
+      "/agent-runs",
+      "/benchmarks",
+      "/settings",
+    ]) {
+      const response = await proxy(request(path, token));
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+    }
   });
 });
