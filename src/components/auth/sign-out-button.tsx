@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-export function SignOutButton() {
+export function SignOutButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
@@ -19,6 +19,21 @@ export function SignOutButton() {
       router.replace("/sign-in");
       router.refresh();
     }
+  }
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={signOut}
+        disabled={busy}
+        aria-label="Sign out"
+        title="Sign out"
+        className="text-muted-foreground hover:bg-surface-2 hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-transparent transition-colors disabled:opacity-50"
+      >
+        <LogOut aria-hidden="true" className="size-4" />
+      </button>
+    );
   }
 
   return (
