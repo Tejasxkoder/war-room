@@ -80,9 +80,17 @@ class RedisOtpStore implements OtpStore {
 let cachedStore: Promise<OtpStore> | undefined;
 let warned = false;
 
+// Next dev can load a route module in more than one bundle. Keep the fallback
+// store on globalThis so the request and verify handlers see the same tickets.
+const globalForOtp = globalThis as typeof globalThis & {
+  __wrOtpStore?: Promise<OtpStore>;
+  __wrOtpStoreWarned?: boolean;
+};
+
 function warnOnce(message: string): void {
-  if (warned) return;
+  if (warned || globalForOtp.__wrOtpStoreWarned) return;
   warned = true;
+  globalForOtp.__wrOtpStoreWarned = true;
   console.warn(`[auth] ${message}`);
 }
 
@@ -115,10 +123,16 @@ async function createStore(): Promise<OtpStore> {
 }
 
 export function getOtpStore(): Promise<OtpStore> {
-  cachedStore ??= createStore();
+  cachedStore ??= globalForOtp.__wrOtpStore;
+  if (!cachedStore) {
+    cachedStore = createStore();
+    globalForOtp.__wrOtpStore = cachedStore;
+  }
   return cachedStore;
 }
 
 export function resetOtpStoreForTests(): void {
   cachedStore = undefined;
+  globalForOtp.__wrOtpStore = undefined;
+  globalForOtp.__wrOtpStoreWarned = false;
 }

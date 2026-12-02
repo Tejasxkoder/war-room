@@ -6,7 +6,11 @@ import {
   OTP_MAX_ATTEMPTS,
   verifyOtpCode,
 } from "@/lib/auth/otp";
-import { MemoryOtpStore } from "@/lib/auth/otp-store";
+import {
+  MemoryOtpStore,
+  getOtpStore,
+  resetOtpStoreForTests,
+} from "@/lib/auth/otp-store";
 
 const user = { id: "usr_1", email: "tejas@northwind.dev" };
 
@@ -69,5 +73,14 @@ describe("memory otp store", () => {
     await store.remove(ticket.id);
 
     expect(await store.take(ticket.id)).toBeNull();
+  });
+
+  it("reuses the fallback store across route bundles", async () => {
+    resetOtpStoreForTests();
+    const first = await getOtpStore();
+    const second = await getOtpStore();
+
+    expect(second).toBe(first);
+    resetOtpStoreForTests();
   });
 });
