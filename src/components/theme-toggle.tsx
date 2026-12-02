@@ -1,8 +1,13 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 function SunIcon() {
   return (
@@ -41,13 +46,18 @@ function MoonIcon() {
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
 
   const isDark = resolvedTheme !== "light";
-  const label = resolvedTheme
-    ? isDark
+  const label = !mounted
+    ? "Toggle theme"
+    : isDark
       ? "Switch to light theme"
-      : "Switch to dark theme"
-    : "Toggle theme";
+      : "Switch to dark theme";
 
   return (
     <Button
