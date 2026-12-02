@@ -124,6 +124,8 @@ export async function POST(request: Request) {
     name: user.name,
     email: user.email,
     role: user.role,
+    org: user.org,
+    initials: user.initials,
   });
 
   const response = NextResponse.json({

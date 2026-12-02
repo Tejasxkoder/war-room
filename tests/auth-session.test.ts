@@ -12,6 +12,8 @@ const user = {
   name: "Tejas Kumar",
   email: "tejas@northwind.dev",
   role: "On call",
+  org: "Northwind Labs",
+  initials: "TK",
 };
 
 describe("session tokens", () => {
@@ -27,6 +29,8 @@ describe("session tokens", () => {
     expect(claims?.email).toBe("tejas@northwind.dev");
     expect(claims?.name).toBe("Tejas Kumar");
     expect(claims?.role).toBe("On call");
+    expect(claims?.org).toBe("Northwind Labs");
+    expect(claims?.initials).toBe("TK");
   });
 
   it("rejects a missing token", async () => {

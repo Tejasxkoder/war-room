@@ -18,6 +18,8 @@ export async function GET(request: NextRequest) {
       name: claims.name,
       email: claims.email,
       role: claims.role,
+      org: claims.org,
+      initials: claims.initials,
     },
   });
 }

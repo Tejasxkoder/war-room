@@ -10,6 +10,8 @@ export type SessionUser = {
   name: string;
   email: string;
   role: string;
+  org: string;
+  initials: string;
 };
 
 export type SessionClaims = {
@@ -17,6 +19,8 @@ export type SessionClaims = {
   name: string;
   email: string;
   role: string;
+  org: string;
+  initials: string;
 };
 
 function secretKey(): Uint8Array {
@@ -36,6 +40,8 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     name: user.name,
     email: user.email,
     role: user.role,
+    org: user.org,
+    initials: user.initials,
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setSubject(user.id)
@@ -62,6 +68,8 @@ export async function verifySessionToken(
       name: typeof payload.name === "string" ? payload.name : "",
       email: payload.email,
       role: typeof payload.role === "string" ? payload.role : "",
+      org: typeof payload.org === "string" ? payload.org : "",
+      initials: typeof payload.initials === "string" ? payload.initials : "",
     };
   } catch {
     return null;
