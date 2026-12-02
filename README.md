@@ -29,18 +29,17 @@ Build 04, Auth and OTP.
 - Dark is the default theme. The toggle stores the choice in `wr-theme`.
 - The Signal W mark, app icon and favicon are in place.
 - Prisma schema, migrations, and seed data are in `prisma/`.
-- `/api/health` checks the database and returns `database: "up"`, or `503` with `database: "down"`.
-- `docker-compose.yml` starts Postgres and Redis.
-- Vitest covers the health route, the seed data shape, password hashing, session tokens, OTP tickets, the auth routes and the proxy.
-- Incident, service and benchmark routes land in later pushes.
+- `/api/health` checks the database and returns `database: "up"`, or 503 with `database: "down"`.
+- docker-compose.yml starts Postgres and Redis.
+- pnpm db:migrate
+- pnpm db:seed
+- The seed inserts 4 incidents, 7 services, 16 events, 3 agent runs, and 12 benchmark scenarios. The data is demo data for the preview build.
 
-## Design system
+## Prisma Studio
 
-- Manrope for UI text and Geist Mono for code, data and labels.
-- Semantic tokens in `src/app/globals.css` cover background, surface, text, border, primary and status colors.
-- Dark is the default. Light applies `data-theme="light"` and the `light` class.
-- Motion uses `cubic-bezier(0.22, 1, 0.36, 1)` and respects `prefers-reduced-motion`.
-- The Signal W keeps the amber node in both themes.
+```bash
+pnpm db:studio
+```
 
 ## Database
 
@@ -55,21 +54,19 @@ pnpm db:seed
 
 The seed inserts 4 incidents, 7 services, 16 events, 3 agent runs, and 12 benchmark scenarios. The data is demo data for the preview build.
 
-Prisma Studio:
-
-```bash
-pnpm db:studio
-```
-
 ## Auth
 
 The seeded account is `tejas@northwind.dev` with the password from `DEMO_PASSWORD`, which defaults to `demo-room`. The same password is pre filled on the sign in page.
 
-1. Email and password are checked against the seeded user with scrypt.
-2. A six digit ticket is created and stored with a five minute TTL.
-3. The code works once. A wrong code costs one of five attempts.
-4. A correct code sets a signed `wr_session` cookie that lasts twelve hours.
-5. `proxy.ts` redirects signed out visitors from `/app` to `/sign-in` and returns `401` for protected API routes.
+Email and password are checked against the seeded user with scrypt.
+
+A six digit ticket is created and stored with a five minute TTL.
+
+The code works once. A wrong code costs one of five attempts.
+
+A correct code sets a signed `wr_session` cookie that lasts twelve hours.
+
+`proxy.ts` redirects signed out visitors from `/app` to `/sign-in` and returns `401` for protected API routes.
 
 `DEMO_OTP` defaults to `true`, so preview builds show the code on screen instead of sending email. Add `RESEND_API_KEY` and `EMAIL_FROM` to send real email. OTP tickets use Redis when `REDIS_URL` is reachable and fall back to a process local store with a warning when it is not.
 
@@ -151,21 +148,6 @@ tests/
 docker-compose.yml
 prisma7.config.ts
 ```
-
-## Build order
-
-1. Next.js foundation
-2. Design system and brand
-3. Prisma and Postgres
-4. Auth and OTP
-5. App shell
-6. Overview and incidents
-7. Live room and SSE
-8. Services and agent runs
-9. Benchmarks and settings
-10. Landing page
-11. Docs, legal, and 404
-12. Tests, CI, and deploy
 
 ## Deploy
 
