@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { hashPassword } from "../src/lib/auth/password";
 import { buildSeedData } from "./seed-data";
 
 const connectionString = process.env.DATABASE_URL;
@@ -14,6 +15,7 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const data = buildSeedData();
+  const demoPassword = process.env.DEMO_PASSWORD ?? "demo-room";
   const serviceIdByName = new Map(
     data.services.map((service) => [service.name, service.id]),
   );
@@ -98,7 +100,9 @@ async function main() {
     await tx.settings.deleteMany();
     await tx.user.deleteMany();
 
-    await tx.user.create({ data: data.user });
+    await tx.user.create({
+      data: { ...data.user, passwordHash: hashPassword(demoPassword) },
+    });
     await tx.settings.create({ data: data.settings });
     await tx.service.createMany({ data: data.services });
     await tx.incident.createMany({ data: incidentRows });
