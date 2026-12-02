@@ -1,13 +1,21 @@
 {
   "info": {
     "name": "War Room",
-    "description": "Build 03 collection. Health check with database status. More requests are added with each push.",
+    "description": "Build 04 collection. Health, OTP sign in, session and sign out. More requests are added with each push.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://127.0.0.1:4174"
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "otpCode",
+      "value": ""
     }
   ],
   "item": [
@@ -49,6 +57,127 @@
       }
     },
     {
+      "name": "Request OTP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"ticketId\", body.ticketId);",
+              "pm.collectionVariables.set(\"otpCode\", body.demoCode);",
+              "",
+              "pm.test(\"ticket is issued\", function () {",
+              "  pm.expect(body.ticketId).to.be.a(\"string\");",
+              "});",
+              "",
+              "pm.test(\"preview returns a six digit code\", function () {",
+              "  pm.expect(body.demoCode).to.match(/^\\d{6}$/);",
+              "});",
+              "",
+              "pm.test(\"ticket expires in five minutes\", function () {",
+              "  pm.expect(body.ttlSeconds).to.eql(300);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"tejas@northwind.dev\",\n  \"password\": \"demo-room\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/otp/request",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "otp", "request"]
+        }
+      }
+    },
+    {
+      "name": "Verify OTP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"returns the seeded user\", function () {",
+              "  pm.expect(pm.response.json().user.email).to.eql(\"tejas@northwind.dev\");",
+              "});",
+              "",
+              "pm.test(\"sets the session cookie\", function () {",
+              "  pm.expect(pm.response.headers.get(\"set-cookie\")).to.include(\"wr_session=\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticketId\": \"{{ticketId}}\",\n  \"code\": \"{{otpCode}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/otp/verify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "otp", "verify"]
+        }
+      }
+    },
+    {
+      "name": "Session is signed in",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"session is authenticated\", function () {",
+              "  pm.expect(pm.response.json().authenticated).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/session",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "session"]
+        }
+      }
+    },
+    {
       "name": "Unknown route returns 404",
       "event": [
         {
@@ -74,6 +203,64 @@
           "raw": "{{baseUrl}}/api/nope",
           "host": ["{{baseUrl}}"],
           "path": ["api", "nope"]
+        }
+      }
+    },
+    {
+      "name": "Sign out",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"clears the session cookie\", function () {",
+              "  pm.expect(pm.response.headers.get(\"set-cookie\")).to.include(\"Max-Age=0\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/logout",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "logout"]
+        }
+      }
+    },
+    {
+      "name": "Session is signed out",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"session is signed out\", function () {",
+              "  pm.expect(pm.response.json().authenticated).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/session",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "session"]
         }
       }
     }
