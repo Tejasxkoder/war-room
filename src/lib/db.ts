@@ -25,7 +25,14 @@ export function getDb(): PrismaClient {
     );
   }
 
-  const adapter = new PrismaPg({ connectionString });
+  const configuredMax = Number(process.env.DATABASE_POOL_MAX ?? "1");
+  const max =
+    Number.isInteger(configuredMax) && configuredMax > 0 ? configuredMax : 1;
+
+  // The demo database is a single Prisma dev node. A larger pool opens
+  // connections it closes under load. Raise DATABASE_POOL_MAX for a managed
+  // Postgres instance.
+  const adapter = new PrismaPg({ connectionString, max });
   const client = new PrismaClient({ adapter });
   cachedPrisma = client;
 
