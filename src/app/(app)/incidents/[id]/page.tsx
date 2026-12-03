@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
-import { SectionPlaceholder } from "@/components/layout/section-placeholder";
+import { RoomHeader } from "@/components/room/room-header";
+import { RoomWorkspace } from "@/components/room/room-workspace";
+import { getRoomData } from "@/lib/room-data";
 
 export const metadata: Metadata = { title: "Live room" };
 export const instant = false;
@@ -11,20 +14,20 @@ export default async function LiveRoomPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const data = await getRoomData(id);
+
+  if (!data) notFound();
 
   return (
-    <SectionPlaceholder
-      eyebrow="Workspace"
-      title="Live room"
-      description="One incident, one shared timeline. Humans and the agent work in the same place."
-      build="Build 07"
-      points={[
-        "Timeline with notes and system events",
-        "Agent steps with citations",
-        "Live updates over server sent events",
-        "A human approval before remediation",
-      ]}
-      note={`Route /incidents/${id} is reserved for the incident room. The timeline lands in Build 07.`}
-    />
+    <div className="space-y-6">
+      <RoomHeader incident={data.incident} now={data.now} />
+      <RoomWorkspace
+        incidentId={data.incident.id}
+        initialEvents={data.events}
+        initialApproval={data.approval}
+        initialRun={data.run}
+        initialNow={data.now}
+      />
+    </div>
   );
 }

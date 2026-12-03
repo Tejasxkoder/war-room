@@ -130,13 +130,10 @@ export function ActiveIncidentCard({
           <p className="text-muted-foreground mt-1 text-xs leading-5">
             {incident.approval.detail}
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-3">
             <Button asChild size="sm">
               <Link href={`/incidents/${incident.id}`}>Open the room</Link>
             </Button>
-            <span className="text-muted-foreground font-mono text-[10px] tracking-[0.12em] uppercase">
-              Timeline in Build 07
-            </span>
           </div>
         </div>
       ) : (
