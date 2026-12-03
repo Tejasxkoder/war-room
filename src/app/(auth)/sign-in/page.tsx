@@ -5,6 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Logo, Wordmark } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -18,13 +19,6 @@ const proof = [
   "Every diagnosis carries its citations",
   "Remediation waits for a named human",
 ];
-
-function safeNext(value: string | string[] | undefined): string {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw) return "/overview";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/overview";
-  return raw;
-}
 
 export default async function SignInPage({
   searchParams,
@@ -76,11 +70,13 @@ export default async function SignInPage({
           <Link
             href="/"
             aria-label="War Room home"
-            className="focus-visible:ring-ring rounded-md focus-visible:ring-[3px] focus-visible:outline-none lg:invisible"
+            className="focus-visible:ring-ring rounded-md focus-visible:ring-[3px] focus-visible:outline-none lg:hidden"
           >
             <Wordmark />
           </Link>
-          <ThemeToggle />
+          <div className="ml-auto">
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center px-5 pb-14 sm:px-6">
