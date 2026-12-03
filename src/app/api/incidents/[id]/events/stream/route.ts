@@ -5,8 +5,6 @@ import type { RoomEventView } from "@/lib/room";
 import { subscribeRoomEvents } from "@/lib/room-bus";
 import { getRoomEventsAfter, incidentExists } from "@/lib/room-data";
 
-export const runtime = "nodejs";
-
 type RouteContext = { params: Promise<{ id: string }> };
 
 function frame(event: RoomEventView): string {
