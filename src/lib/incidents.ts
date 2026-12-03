@@ -53,6 +53,14 @@ export type RecentEventView = {
   severity: number;
 };
 
+export function serviceNames(row: {
+  services: { service: { name: string } }[];
+}): string[] {
+  return row.services
+    .map((entry) => entry.service.name)
+    .sort((left, right) => left.localeCompare(right));
+}
+
 export type SeverityTone = "critical" | "high" | "medium" | "low" | "unknown";
 export type StatusTone = "open" | "resolved" | "unknown";
 

@@ -6,6 +6,7 @@ import { readWithRetry } from "@/lib/db-retry";
 import {
   buildIncidentWhere,
   meanResolveMs,
+  serviceNames,
   type ActiveIncidentView,
   type IncidentFilters,
   type IncidentView,
@@ -46,14 +47,6 @@ const activeIncidentSelect = {
     select: { action: true, detail: true, requestedBy: true },
   },
 } satisfies Prisma.IncidentSelect;
-
-function serviceNames(row: {
-  services: { service: { name: string } }[];
-}): string[] {
-  return row.services
-    .map((entry) => entry.service.name)
-    .sort((left, right) => left.localeCompare(right));
-}
 
 export type IncidentListResult = {
   incidents: IncidentView[];
