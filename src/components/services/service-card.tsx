@@ -56,7 +56,10 @@ export function ServiceCard({ service }: { service: ServiceView }) {
             TONES[meta.tone],
           )}
         >
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-current"
+          />
           {meta.label}
         </span>
       </div>
@@ -94,9 +97,7 @@ export function ServiceCard({ service }: { service: ServiceView }) {
             <p className="text-dim font-mono text-[10px] tracking-[0.1em] uppercase">
               p99 trend
             </p>
-            <p className="text-dim font-mono text-[10px]">
-              {samples} samples
-            </p>
+            <p className="text-dim font-mono text-[10px]">{samples} samples</p>
           </div>
           <svg
             aria-hidden="true"

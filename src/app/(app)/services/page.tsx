@@ -65,9 +65,7 @@ export default async function ServicesPage() {
         <KpiCard
           label="Down"
           value={String(health.down)}
-          hint={
-            downNames.length ? downNames.join(", ") : "No service is down"
-          }
+          hint={downNames.length ? downNames.join(", ") : "No service is down"}
           icon={CircleX}
         />
         <KpiCard

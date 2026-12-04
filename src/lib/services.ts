@@ -21,14 +21,12 @@ export type ServiceHealthSummary = {
   other: number;
 };
 
-const STATUS_META: Record<
-  string,
-  { label: string; tone: ServiceStatusTone }
-> = {
-  ok: { label: "Healthy", tone: "ok" },
-  degraded: { label: "Degraded", tone: "degraded" },
-  down: { label: "Down", tone: "down" },
-};
+const STATUS_META: Record<string, { label: string; tone: ServiceStatusTone }> =
+  {
+    ok: { label: "Healthy", tone: "ok" },
+    degraded: { label: "Degraded", tone: "degraded" },
+    down: { label: "Down", tone: "down" },
+  };
 
 const STATUS_RANK: Record<ServiceStatusTone, number> = {
   down: 0,
@@ -89,10 +87,7 @@ export function formatErrorRate(rate: number): string {
 
   const percent = rate * 100;
   const digits = percent >= 10 ? 1 : percent >= 0.1 ? 2 : 3;
-  const value = percent
-    .toFixed(digits)
-    .replace(/0+$/, "")
-    .replace(/\.$/, "");
+  const value = percent.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
 
   return `${value}%`;
 }
@@ -128,7 +123,7 @@ export function sparklinePoints(
 
   return values
     .map((value, index) => {
-      const x = Math.round(((index / (values.length - 1)) * width) * 100) / 100;
+      const x = Math.round((index / (values.length - 1)) * width * 100) / 100;
       return `${x},${yFor(value)}`;
     })
     .join(" ");
