@@ -38,6 +38,13 @@ describe("app navigation", () => {
     }
   });
 
+  it("keeps the agent runs tab active on a run detail page", () => {
+    const agentRuns = APP_NAV.find((item) => item.href === "/agent-runs");
+
+    expect(agentRuns && isNavActive(agentRuns, "/agent-runs")).toBe(true);
+    expect(agentRuns && isNavActive(agentRuns, "/agent-runs/run_1")).toBe(true);
+  });
+
   it("labels the current route for the breadcrumb", () => {
     expect(navLabel("/overview")).toBe("Overview");
     expect(navLabel("/incidents")).toBe("Incidents");
@@ -45,6 +52,7 @@ describe("app navigation", () => {
     expect(navLabel("/incidents/inc_999")).toBe("Live room");
     expect(navLabel("/services")).toBe("Services");
     expect(navLabel("/agent-runs")).toBe("Agent runs");
+    expect(navLabel("/agent-runs/run_1")).toBe("Agent runs");
     expect(navLabel("/benchmarks")).toBe("Benchmarks");
     expect(navLabel("/settings")).toBe("Settings");
     expect(navLabel("/")).toBe("Workspace");

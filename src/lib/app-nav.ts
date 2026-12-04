@@ -18,7 +18,7 @@ export const APP_NAV: AppNavItem[] = [
     activePrefix: "/incidents/",
   },
   { href: "/services", label: "Services", section: "System", exact: true },
-  { href: "/agent-runs", label: "Agent runs", section: "System", exact: true },
+  { href: "/agent-runs", label: "Agent runs", section: "System" },
   { href: "/benchmarks", label: "Benchmarks", section: "System", exact: true },
   { href: "/settings", label: "Settings", section: "System", exact: true },
 ];
@@ -41,9 +41,10 @@ export function isNavActive(item: AppNavItem, pathname: string): boolean {
  */
 export function navLabel(pathname: string): string {
   if (pathname.startsWith("/incidents/")) return "Live room";
+  if (pathname.startsWith("/agent-runs/")) return "Agent runs";
 
-  const exact = APP_NAV.find((item) => item.exact && item.href === pathname);
-  if (exact) return exact.label;
+  const match = APP_NAV.find((item) => item.href === pathname);
+  if (match) return match.label;
 
   return "Workspace";
 }
