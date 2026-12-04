@@ -1,18 +1,10 @@
 import { formatDuration } from "@/lib/incidents";
 
 export type RunStatusTone =
-  | "waiting"
-  | "done"
-  | "running"
-  | "failed"
-  | "unknown";
+  "waiting" | "done" | "running" | "failed" | "unknown";
 
 export type VerdictTone =
-  | "correct"
-  | "partial"
-  | "wrong"
-  | "probable"
-  | "unknown";
+  "correct" | "partial" | "wrong" | "probable" | "unknown";
 
 export type AgentRunSummary = {
   id: string;
@@ -45,15 +37,13 @@ export type AgentRunDetail = AgentRunSummary & {
 
 export type CitationKind = "deploy" | "log" | "metric" | "source";
 
-const RUN_STATUS_META: Record<
-  string,
-  { label: string; tone: RunStatusTone }
-> = {
-  waiting_approval: { label: "Waiting approval", tone: "waiting" },
-  done: { label: "Done", tone: "done" },
-  running: { label: "Running", tone: "running" },
-  failed: { label: "Failed", tone: "failed" },
-};
+const RUN_STATUS_META: Record<string, { label: string; tone: RunStatusTone }> =
+  {
+    waiting_approval: { label: "Waiting approval", tone: "waiting" },
+    done: { label: "Done", tone: "done" },
+    running: { label: "Running", tone: "running" },
+    failed: { label: "Failed", tone: "failed" },
+  };
 
 const VERDICT_META: Record<string, { label: string; tone: VerdictTone }> = {
   correct: { label: "Correct", tone: "correct" },

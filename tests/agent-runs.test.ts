@@ -52,9 +52,9 @@ describe("agent run formatting", () => {
   const now = new Date("2026-12-04T12:00:00.000Z").getTime();
 
   it("uses the current time for an unfinished run", () => {
-    expect(
-      formatRunDuration(new Date(now - 12 * minute), null, now),
-    ).toBe("12m");
+    expect(formatRunDuration(new Date(now - 12 * minute), null, now)).toBe(
+      "12m",
+    );
   });
 
   it("uses the finish time for a closed run", () => {
@@ -69,11 +69,7 @@ describe("agent run formatting", () => {
 
   it("never returns a negative duration", () => {
     expect(
-      formatRunDuration(
-        new Date(now),
-        new Date(now - 5 * minute),
-        now,
-      ),
+      formatRunDuration(new Date(now), new Date(now - 5 * minute), now),
     ).toBe("<1m");
   });
 
