@@ -1,5 +1,7 @@
 import { Bot } from "lucide-react";
+import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import { formatRelativeTime } from "@/lib/incidents";
 import {
   formatCost,
@@ -73,9 +75,9 @@ export function AgentRunCard({
 
           <CitationChips citations={run.citations} className="mt-4" />
 
-          <p className="text-dim mt-4 text-[11px] leading-5">
-            Full tool trace lands in Build 08.
-          </p>
+          <Button asChild variant="outline" size="sm" className="mt-4 w-full">
+            <Link href={`/agent-runs/${run.id}`}>Open full trace</Link>
+          </Button>
         </>
       ) : (
         <p className="text-muted-foreground mt-4 text-sm leading-6">
