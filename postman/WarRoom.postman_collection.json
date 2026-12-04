@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "War Room",
-    "description": "Build 04 collection. Health, OTP sign in, session and sign out. More requests are added with each push.",
+    "description": "Build 07 collection. Health, OTP sign in, session, room approval, room notes, the SSE stream, and sign out. Run Request OTP and Verify OTP first so Postman holds the session cookie. Reset the demo database with pnpm db:seed before deciding an approval.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,6 +15,22 @@
     },
     {
       "key": "otpCode",
+      "value": ""
+    },
+    {
+      "key": "incidentId",
+      "value": "inc_441"
+    },
+    {
+      "key": "approvalDecision",
+      "value": "approved"
+    },
+    {
+      "key": "roomNote",
+      "value": "Postman note: pool wait is back under 100 ms. Watching the next five minutes."
+    },
+    {
+      "key": "lastEventId",
       "value": ""
     }
   ],
@@ -174,6 +190,180 @@
           "raw": "{{baseUrl}}/api/session",
           "host": ["{{baseUrl}}"],
           "path": ["api", "session"]
+        }
+      }
+    },
+    {
+      "name": "Get room approval",
+      "description": "Reads the latest approval for the seeded incident. The preview seed starts with one pending approval on inc_441.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"returns the approval envelope\", function () {",
+              "  pm.expect(pm.response.json().ok).to.eql(true);",
+              "});",
+              "",
+              "pm.test(\"approval status is known\", function () {",
+              "  const approval = pm.response.json().approval;",
+              "  if (approval) {",
+              "    pm.expect(approval.status).to.be.oneOf([\"pending\", \"approved\", \"rejected\"]);",
+              "  }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/approval",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "approval"]
+        }
+      }
+    },
+    {
+      "name": "Add a room note",
+      "description": "Appends a human note to the incident timeline and publishes it to every open room stream.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 201\", function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"lastEventId\", body.event && body.event.id);",
+              "",
+              "pm.test(\"event is a note\", function () {",
+              "  pm.expect(body.event.kind).to.eql(\"note\");",
+              "});",
+              "",
+              "pm.test(\"note keeps the posted text\", function () {",
+              "  pm.expect(body.event.text).to.eql(pm.collectionVariables.get(\"roomNote\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"{{roomNote}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/events",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "events"]
+        }
+      }
+    },
+    {
+      "name": "Decide room approval",
+      "description": "Records approved or rejected for the latest pending approval. This preview records the decision and updates the agent run. It does not run remediation. Run once per seed; a second call returns 409.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set(\"lastEventId\", body.event && body.event.id);",
+              "",
+              "pm.test(\"approval matches the request\", function () {",
+              "  pm.expect(body.approval.status).to.eql(pm.collectionVariables.get(\"approvalDecision\"));",
+              "});",
+              "",
+              "pm.test(\"decision is on the timeline\", function () {",
+              "  pm.expect(body.event.kind).to.eql(\"decision\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"{{approvalDecision}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/approval",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "approval"]
+        }
+      }
+    },
+    {
+      "name": "Stream room events",
+      "description": "Server sent events for the room. Leave this request open while adding a note in another run. Replay starts after lastEventId when it is set. Stop the request manually when you are done.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"status is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"content type is an event stream\", function () {",
+              "  pm.expect(pm.response.headers.get(\"content-type\")).to.include(\"text/event-stream\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/event-stream"
+          },
+          {
+            "key": "Last-Event-ID",
+            "value": "{{lastEventId}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/{{incidentId}}/events/stream?since={{lastEventId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "{{incidentId}}", "events", "stream"],
+          "query": [
+            {
+              "key": "since",
+              "value": "{{lastEventId}}"
+            }
+          ]
         }
       }
     },
