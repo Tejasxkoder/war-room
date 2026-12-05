@@ -33,8 +33,7 @@ export type SettingsInput = {
 export type SettingsErrors = Partial<Record<keyof SettingsInput, string>>;
 
 export type SettingsValidation =
-  | { ok: true; value: SettingsView }
-  | { ok: false; errors: SettingsErrors };
+  { ok: true; value: SettingsView } | { ok: false; errors: SettingsErrors };
 
 export type SettingsActionState = {
   status: "idle" | "success" | "error";
@@ -99,7 +98,8 @@ export function validateSettings(input: SettingsInput): SettingsValidation {
     agentModel.length > 80 ||
     !/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(agentModel)
   ) {
-    errors.agentModel = "Enter a model id with letters, numbers, dot, dash or colon.";
+    errors.agentModel =
+      "Enter a model id with letters, numbers, dot, dash or colon.";
   }
 
   const approvalThreshold =

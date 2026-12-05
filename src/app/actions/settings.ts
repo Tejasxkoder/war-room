@@ -4,10 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getSession } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
-import {
-  validateSettings,
-  type SettingsActionState,
-} from "@/lib/settings";
+import { validateSettings, type SettingsActionState } from "@/lib/settings";
 
 export async function saveSettings(
   _previous: SettingsActionState,
