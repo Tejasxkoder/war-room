@@ -33,7 +33,6 @@ export default async function SignInPage({
       <aside className="bg-card relative hidden flex-col justify-between border-r p-10 lg:flex">
         <Link
           href="/"
-          aria-label="War Room home"
           className="focus-visible:ring-ring w-fit rounded-md focus-visible:ring-[3px] focus-visible:outline-none"
         >
           <Wordmark subtitle="Incident room" />

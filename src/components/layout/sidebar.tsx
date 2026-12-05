@@ -52,7 +52,6 @@ export function SidebarContent({
       <div className="flex items-center justify-between gap-2 px-2">
         <Link
           href="/overview"
-          aria-label="War Room overview"
           onClick={onNavigate}
           className="focus-visible:ring-ring rounded-md focus-visible:ring-[3px] focus-visible:outline-none"
         >
