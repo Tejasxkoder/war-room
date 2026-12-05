@@ -3,10 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { buildSeedData } from "../../../prisma/seed-data";
-import {
-  BENCHMARK_SUITE_ID,
-  type BenchmarkRerunState,
-} from "@/lib/benchmarks";
+import { BENCHMARK_SUITE_ID, type BenchmarkRerunState } from "@/lib/benchmarks";
 import { getSession } from "@/lib/auth/server";
 import { getDb } from "@/lib/db";
 
