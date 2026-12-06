@@ -257,5 +257,7 @@ export const LANDING_FOOTER_LINKS = [
   { label: "The loop", href: "#loop" },
   { label: "Benchmark", href: "#benchmark" },
   { label: "FAQ", href: "#faq" },
+  { label: "Docs", href: "/docs" },
+  { label: "Legal", href: "/legal" },
   { label: "Brand", href: "/logo" },
 ] as const;

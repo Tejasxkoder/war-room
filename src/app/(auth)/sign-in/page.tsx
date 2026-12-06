@@ -90,7 +90,15 @@ export default async function SignInPage({
             <ArrowLeft aria-hidden="true" className="size-3.5" />
             Back to the site
           </Link>
-          <span>Seeded demo account</span>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/legal"
+              className="hover:text-foreground transition-colors"
+            >
+              Legal
+            </Link>
+            <span>Seeded demo account</span>
+          </div>
         </div>
       </main>
     </div>
