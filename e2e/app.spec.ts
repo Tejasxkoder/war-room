@@ -70,3 +70,44 @@ test("opens an incident, posts a note and approves the change", async ({
   const approvalPanel = page.getByRole("region", { name: "Human approval" });
   await expect(approvalPanel.getByText(/Approved by/)).toBeVisible();
 });
+
+test("toggles the theme and remembers it after a reload", async ({ page }) => {
+  await signIn(page);
+
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Switch to dark theme" }),
+  ).toBeVisible();
+  await expect(html).toHaveAttribute("data-theme", "light");
+});
+
+test.describe("mobile", () => {
+  test.use({
+    viewport: { width: 360, height: 900 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("opens the mobile menu and moves to another screen", async ({
+    page,
+  }) => {
+    await signIn(page);
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await expect(menu).toBeVisible();
+    await menu.getByRole("link", { name: "Benchmarks" }).click();
+
+    await expect(page).toHaveURL(/\/benchmarks$/);
+    await expect(
+      page.getByRole("heading", { name: "Benchmarks", level: 1 }),
+    ).toBeVisible();
+  });
+});
