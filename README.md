@@ -1,8 +1,10 @@
 # War Room
 
+[![CI](https://github.com/Tejasxkoder/war-room/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Tejasxkoder/war-room/actions/workflows/ci.yml)
+
 An incident workspace where humans and an agent share one timeline. The agent reads telemetry, cites what it read, and asks before it acts.
 
-This repository contains the code only. Build notes, X posts, deploy notes, and images live in the parent workspace folder.
+Build notes, X posts, and images live in the parent workspace folder. This repository contains the app, tests, CI, and deploy config.
 
 ## Stack
 
@@ -16,6 +18,7 @@ This repository contains the code only. Build notes, X posts, deploy notes, and 
 - Node.js 22
 - pnpm
 - Vitest
+- Playwright
 - Prettier
 
 ## Preview
@@ -89,8 +92,22 @@ Open <http://127.0.0.1:4174>.
 pnpm test
 pnpm typecheck
 pnpm lint
+pnpm format:check
 pnpm build
 ```
+
+The browser flow uses Playwright and Chromium:
+
+```bash
+pnpm build
+pnpm test:e2e
+```
+
+The Playwright setup reseeds the demo database before the run. Set `E2E_SKIP_SEED=1` to keep the current data. The flow covers sign in, the incident room, a note, approval, the theme toggle, and the mobile menu. Set `PLAYWRIGHT_BASE_URL` to point at another server. The web server starts with `pnpm start` when one is not already running.
+
+## CI
+
+GitHub Actions runs on every push to `dev` and `main` and on pull requests. The quality job runs format, lint, typecheck, unit tests, and build. The browser job starts Postgres 18 and Redis 8, applies migrations, seeds demo data, builds the app, and runs the Chromium flow. Reports are kept for seven days.
 
 ## Postman
 
@@ -99,6 +116,11 @@ Import `postman/WarRoom.postman_collection.json` into Postman. The collection us
 ## Structure
 
 ```text
+.github/
+  workflows/ci.yml
+e2e/
+  app.spec.ts
+  global-setup.ts
 prisma/
   migrations/
   schema.prisma
@@ -155,11 +177,31 @@ tests/
   legal.test.tsx
   seed.test.ts
 docker-compose.yml
+playwright.config.ts
 prisma7.config.ts
+vercel.json
 ```
 
 ## Deploy
 
-Vercel is the default target. Deploy notes are kept in the workspace root and are not part of this repo.
+Vercel is the target. `vercel.json` pins the Next.js framework and the pnpm commands.
 
-This is a preview build. Seeded data and sessions reset when the database is reseeded or the session secret rotates.
+1. Create a Vercel project from this repository. Use `dev` for preview deployments.
+2. Add a managed Postgres database and a managed Redis database.
+3. Set these variables for Production and Preview:
+   - `DATABASE_URL`: the pooled Postgres connection string.
+   - `REDIS_URL`: the Redis connection string. Required on Vercel because the in-memory OTP store is per instance.
+   - `AUTH_SECRET`: a random 32+ character secret.
+   - `DEMO_PASSWORD`: the seeded account password.
+   - `DEMO_OTP=true` to show the code on screen, or `false` with `RESEND_API_KEY` and `EMAIL_FROM`.
+   - `OTP_TTL_SECONDS=300`.
+4. Apply migrations and seed once against the deployment database:
+
+```bash
+DATABASE_URL="<deployment-url>" pnpm db:deploy
+DATABASE_URL="<deployment-url>" pnpm db:seed
+```
+
+5. Deploy. Confirm `/`, `/sign-in`, and `/overview` after signing in.
+
+This is a preview build. It does not call a live model, read real telemetry, or run remediation. Sessions reset when `AUTH_SECRET` rotates, and demo rows reset when the seed runs again.
