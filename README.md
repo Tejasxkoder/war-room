@@ -1,8 +1,8 @@
 # War Room
 
-[![CI](https://github.com/Tejasxkoder/war-room/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Tejasxkoder/war-room/actions/workflows/ci.yml)
+[![CI](https://github.com/Tejasxkoder/war-room/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Tejasxkoder/war-room/actions/workflows/ci.yml)
 
-An incident workspace where humans and an agent share one timeline. The agent reads telemetry, cites what it read, and asks before it acts.
+An incident workspace where humans and an agent share one timeline. In this preview the agent trace is seeded demo data, and every proposed action waits for human approval.
 
 Build notes, X posts, and images live in the parent workspace folder. This repository contains the app, tests, CI, and deploy config.
 
