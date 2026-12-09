@@ -86,6 +86,8 @@ pnpm dev
 
 Open <http://127.0.0.1:4174>.
 
+After the database is migrated and seeded, `pnpm demo` applies migrations, reseeds, and starts the dev server in one command. See `CONTRIBUTING.md` for the full local setup.
+
 ## Test
 
 ```bash
@@ -116,6 +118,8 @@ Import `postman/WarRoom.postman_collection.json` into Postman. The collection us
 ## Structure
 
 ```text
+CONTRIBUTING.md
+LICENSE
 .github/
   workflows/ci.yml
 e2e/
